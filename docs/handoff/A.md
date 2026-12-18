@@ -8,6 +8,8 @@
 - 다음 할 일: CI Node 버전 문제 해결(사람 결정, 제안서 7-1장), 실제 촬영으로 fixtures 만들기, 품질 검사(신뢰 점수·몸통 기울기 → Quality) 함수
 
 ## B에게 알림 (B가 알아야 할 변경)
+- 2026-12-18 · 커밋·push·PR 규칙 변경(속도 우선): 시험 통과 단위마다 커밋하고 기능 브랜치(feat/...)까지는 Claude가 바로 push, 기능 완료 시 PR. main 병합만 사람이 한다. CLAUDE.md "커밋·push·PR 규칙", .claude/settings.json, docs/prompts/B.md 참고. B의 PC에서도 git pull 후 Claude를 다시 시작해야 적용된다
+- 2026-12-18 · herdr(hc) 자동화: 감독 rehab-<a|b>-sup, 작업자 rehab-<a|b>-worker, 지시함 확인기 rehab-<a|b>-inbox. B는 `.\tools\herdr\start-team.ps1 -Role B -GitHubUser <B 아이디>`로 시작 (tools/herdr/README.md)
 <!-- 예: 2026-12-22 · PoseFrame.angle이 null인 프레임이 회차 중간에 나올 수 있음. fixtures/flexion-03.json 참고 -->
 - 2026-12-18 · src/analysis/spatial/angles.ts 추가. `shoulderFlexion`·`shoulderAbduction`·`motionAngle`·`trunkTilt`는 점이 없거나 visibility가 기준(초기값 0.5)보다 낮으면 null을 돌려준다. contract의 `PoseFrame.trunkTilt`는 number라서 null일 때 어떻게 채울지는 품질 검사 함수에서 정한다(그 프레임은 angle=null, quality='bad'로 둘 예정). B는 이 함수를 직접 부르지 않고 PoseFrame만 받으면 된다
 - 2026-12-18 · CI의 Node 20에서는 vitest 5가 지원되지 않는다. main 반영 전 CI 설정을 바꿔야 할 수 있다 (제안서 7-1장)
