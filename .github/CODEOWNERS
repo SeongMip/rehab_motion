@@ -1,0 +1,16 @@
+# A는 @SeongMip. B 팀원의 아이디가 정해지면 <B_GITHUB_ID>를 @아이디로 바꾼다.
+# 각 폴더를 바꾸는 PR에는 그 폴더의 반대편 사람이 리뷰어로 자동 지정된다.
+# 상대 코드를 리뷰하며 서로의 영상 분석 기술을 배우기 위한 설정이다.
+
+/src/analysis/spatial/    <B_GITHUB_ID>
+/src/analysis/fixtures/   <B_GITHUB_ID>
+/app/patient/             <B_GITHUB_ID>
+
+/src/analysis/temporal/   @SeongMip
+/app/clinician/           @SeongMip
+/app/api/                 @SeongMip
+/supabase/                @SeongMip
+
+/src/analysis/contract.ts @SeongMip <B_GITHUB_ID>
+/CLAUDE.md                @SeongMip <B_GITHUB_ID>
+/.claude/                 @SeongMip <B_GITHUB_ID>

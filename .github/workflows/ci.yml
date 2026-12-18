@@ -1,0 +1,24 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 설치
+        run: npm ci
+        if: hashFiles('package-lock.json') != ''
+      - name: 타입 검사
+        run: npx tsc --noEmit
+        if: hashFiles('tsconfig.json') != ''
+      - name: 단위 시험 (A·B 분석 함수와 fixtures 포함)
+        run: npm test --if-present
+        if: hashFiles('package.json') != ''

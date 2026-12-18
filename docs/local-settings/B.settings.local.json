@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(/src/analysis/spatial/**)",
+      "Edit(/src/analysis/fixtures/**)",
+      "Edit(/app/patient/**)",
+      "Edit(/docs/handoff/A.md)"
+    ]
+  }
+}

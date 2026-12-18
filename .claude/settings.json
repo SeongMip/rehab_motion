@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(/src/analysis/contract.ts)",
+      "Edit(/CLAUDE.md)",
+      "Edit(/.claude/settings.json)",
+      "Edit(/docs/plan/**)",
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Bash(git push origin main*)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)"
+    ],
+    "ask": [
+      "Edit(/package.json)",
+      "Edit(/package-lock.json)",
+      "Bash(npm install *)",
+      "Bash(npm i *)",
+      "Bash(supabase db push*)",
+      "Bash(git push *)"
+    ]
+  }
+}

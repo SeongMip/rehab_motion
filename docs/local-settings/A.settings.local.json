@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(/src/analysis/temporal/**)",
+      "Edit(/app/clinician/**)",
+      "Edit(/app/api/**)",
+      "Edit(/supabase/**)",
+      "Edit(/docs/handoff/B.md)"
+    ]
+  }
+}
