@@ -4,10 +4,12 @@
 > 오래된 항목은 지우지 말고 "완료"로 옮긴다. 최신 항목이 맨 위.
 
 ## 지금 상태
-- 진행 중: 브랜치 feat/분석-시험-환경. 시험 환경 설치(typescript 7.1.2, vitest 5.1.2)와 각도 계산 함수(src/analysis/spatial/angles.ts) 완료, PR #3 검토 반영으로 trunkTilt가 한쪽 어깨-엉덩이 선만으로도 계산되게 고침, 시험 39개 통과. CI Node는 사람이 chore/ci-node-22로 고치는 중
-- 다음 할 일: CI Node 버전 문제 해결(사람 결정, 제안서 7-1장), 실제 촬영으로 fixtures 만들기, 품질 검사(신뢰 점수·몸통 기울기 → Quality) 함수
+- 진행 중: 브랜치 feat/기기-정보(feat/분석-시험-환경 위에 쌓음). 기기 정보 함수(src/analysis/spatial/device.ts) 완료, 시험 70개 통과. PR #3 병합 후 PR 예정
+- 열린 PR: #3 feat/분석-시험-환경(시험 환경·각도 계산, CI 통과), #6 feat/품질-검사, #7 feat/촬영-준비-점검. #6·#7은 PR #3 병합 후 검토
+- 다음 할 일: 실제 촬영으로 fixtures 만들기, trunkTilt가 null인 프레임을 PoseFrame에 어떻게 채울지 정하기, 브랜치를 합친 뒤 몸통 기울기 기준 상수(SETUP_MAX_TRUNK_TILT, MAX_TRUNK_TILT) 하나로 합치기
 
 ## B에게 알림 (B가 알아야 할 변경)
+- 2026-12-18 · src/analysis/spatial/device.ts 추가(브랜치 feat/기기-정보). `buildDeviceInfo({ userAgent, maxTouchPoints, camera, measuredFps })`가 MeasurementResult.device에 넣을 DeviceInfo를 만든다. 측정 화면(A)에서 만들어 B에게 넘길 예정
 - 2026-12-18 · `trunkTilt`가 바뀜(PR #3): 4점이 다 보이면 중점 선, 아니면 한쪽 어깨-엉덩이 선(`side` 옵션 쪽 먼저)으로 계산한다. 옆모습에서 반대쪽이 가려져도 값이 나온다. 어깨·엉덩이가 서로 다른 쪽만 보이면 null. 어느 선을 썼는지는 `trunkTiltDetail`로 알 수 있다
 - 2026-12-18 · 커밋·push·PR 규칙 변경(속도 우선): 시험 통과 단위마다 커밋하고 기능 브랜치(feat/...)까지는 Claude가 바로 push, 기능 완료 시 PR. main 병합만 사람이 한다. CLAUDE.md "커밋·push·PR 규칙", .claude/settings.json, docs/prompts/B.md 참고. B의 PC에서도 git pull 후 Claude를 다시 시작해야 적용된다
 - 2026-12-18 · herdr(hc) 자동화: 감독 rehab-<a|b>-sup, 작업자 rehab-<a|b>-worker, 지시함 확인기 rehab-<a|b>-inbox. B는 `.\tools\herdr\start-team.ps1 -Role B -GitHubUser <B 아이디>`로 시작 (tools/herdr/README.md)
@@ -25,6 +27,8 @@
 
 ## 결정과 이유
 <!-- 예: 2026-12-28 · 앉은 자세로 확정. 선 자세보다 몸통 기울기 실패가 적었음(팀원 3명 시험) -->
+- 2026-12-18 · 기기 정보(device.ts): userAgent 문자열로 기기 종류·OS·브라우저를 구분한다. iPadOS는 userAgent가 Mac과 같아 터치 수(maxTouchPoints > 1)로 tablet을 구분한다. 카카오톡·네이버 앱 안에서 링크를 여는 경우가 많을 것 같아 앱 내 브라우저를 따로 표시한다. Android Chrome은 userAgent 축소 정책 때문에 실제와 다른 Android 버전을 보낼 수 있으므로 OS 버전은 참고용이다
+- 2026-12-18 · 카메라 facingMode가 없거나 알 수 없으면 'user'(전면)로 둔다. PC 웹캠은 facingMode를 주지 않는 경우가 많고, contract의 facing은 두 값만 받기 때문이다. fps는 자세 추정을 실제로 돌린 값(measuredFps)을 우선하고, 없으면 카메라 설정 값, 둘 다 없으면 0
 - 2026-12-18 · 어깨 각도는 어깨를 꼭짓점으로 한 엉덩이-팔꿈치 사이 각도(0–180°)로 계산하고, 굽힘·벌림이 같은 식을 쓴다(기획서 13장 "계산식이 같고 촬영 방향만 다르다"). 몸통이 기울어도 엉덩이-어깨 선을 기준으로 잰다
 - 2026-12-18 · 정규화 좌표는 가로·세로 단위가 달라 `aspectRatio`(width/height) 옵션으로 x를 보정한다. 측정 화면에서는 반드시 실제 영상 비율을 넘겨야 한다
 - 2026-12-18 · visibility 기준 초기값 0.5. 실측 전 임시값이며 fixtures로 조정한다
