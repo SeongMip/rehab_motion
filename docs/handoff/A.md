@@ -4,11 +4,13 @@
 > 오래된 항목은 지우지 말고 "완료"로 옮긴다. 최신 항목이 맨 위.
 
 ## 지금 상태
-- 진행 중: 분석 시험 환경(TypeScript + Vitest) 제안서 작성 완료, B 확인 대기 (브랜치 feat/분석-시험-환경)
-- 다음 할 일: B 답변과 사람의 설치 승인 후 package.json·tsconfig.json·vitest.config.ts 작성, `npm test`·`npm run typecheck` 통과 확인
+- 진행 중: 브랜치 feat/분석-시험-환경. 시험 환경 설치(typescript 7.1.2, vitest 5.1.2)와 각도 계산 함수(src/analysis/spatial/angles.ts) 완료, 시험 30개 통과. push·PR 전
+- 다음 할 일: CI Node 버전 문제 해결(사람 결정, 제안서 7-1장), 실제 촬영으로 fixtures 만들기, 품질 검사(신뢰 점수·몸통 기울기 → Quality) 함수
 
 ## B에게 알림 (B가 알아야 할 변경)
 <!-- 예: 2026-12-22 · PoseFrame.angle이 null인 프레임이 회차 중간에 나올 수 있음. fixtures/flexion-03.json 참고 -->
+- 2026-12-18 · src/analysis/spatial/angles.ts 추가. `shoulderFlexion`·`shoulderAbduction`·`motionAngle`·`trunkTilt`는 점이 없거나 visibility가 기준(초기값 0.5)보다 낮으면 null을 돌려준다. contract의 `PoseFrame.trunkTilt`는 number라서 null일 때 어떻게 채울지는 품질 검사 함수에서 정한다(그 프레임은 angle=null, quality='bad'로 둘 예정). B는 이 함수를 직접 부르지 않고 PoseFrame만 받으면 된다
+- 2026-12-18 · CI의 Node 20에서는 vitest 5가 지원되지 않는다. main 반영 전 CI 설정을 바꿔야 할 수 있다 (제안서 7-1장)
 - 2026-12-18 · 루트에 package.json·tsconfig.json·vitest.config.ts를 두는 제안을 올림. main에 들어가면 CI가 B의 PR에도 `tsc --noEmit`(strict)와 `vitest run`을 돌린다. docs/proposals/2026-12-18-분석-시험-환경.md 7장 참고
 
 ## B에게 요청 (B가 해 줘야 할 것)
@@ -20,5 +22,8 @@
 
 ## 결정과 이유
 <!-- 예: 2026-12-28 · 앉은 자세로 확정. 선 자세보다 몸통 기울기 실패가 적었음(팀원 3명 시험) -->
+- 2026-12-18 · 어깨 각도는 어깨를 꼭짓점으로 한 엉덩이-팔꿈치 사이 각도(0–180°)로 계산하고, 굽힘·벌림이 같은 식을 쓴다(기획서 13장 "계산식이 같고 촬영 방향만 다르다"). 몸통이 기울어도 엉덩이-어깨 선을 기준으로 잰다
+- 2026-12-18 · 정규화 좌표는 가로·세로 단위가 달라 `aspectRatio`(width/height) 옵션으로 x를 보정한다. 측정 화면에서는 반드시 실제 영상 비율을 넘겨야 한다
+- 2026-12-18 · visibility 기준 초기값 0.5. 실측 전 임시값이며 fixtures로 조정한다
 
 ## 완료
