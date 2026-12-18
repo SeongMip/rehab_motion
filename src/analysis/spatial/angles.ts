@@ -34,15 +34,15 @@ export interface AngleOptions {
 
 export const DEFAULT_MIN_VISIBILITY = 0.5;
 
-interface Point {
+export interface Point {
   x: number;
   y: number;
 }
 
 const RAD_TO_DEG = 180 / Math.PI;
 
-/** 쓸 수 있는 점이면 화면 비율을 반영한 좌표를, 아니면 null */
-function usablePoint(
+/** 쓸 수 있는 점이면 화면 비율을 반영한 좌표(x에 aspectRatio를 곱함)를, 아니면 null */
+export function usablePoint(
   landmarks: ReadonlyArray<Landmark | null | undefined>,
   index: number,
   opts: AngleOptions,
