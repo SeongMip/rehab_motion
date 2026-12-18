@@ -6,6 +6,7 @@ import {
   shoulderAbduction,
   shoulderFlexion,
   trunkTilt,
+  trunkTiltDetail,
   type Landmark,
 } from './angles';
 
@@ -203,12 +204,88 @@ describe('trunkTilt', () => {
     });
     expect(trunkTilt(lm)).toBeCloseTo(0, 6);
   });
-  it('엉덩이 한 점이 낮은 신뢰도면 null', () => {
+  it('엉덩이 한 점이 낮은 신뢰도면 남은 쪽 선으로 계산', () => {
     const lm = pose({ ...upright, rightHip: { x: 0.42, y: 0.7, visibility: 0.1 } });
-    expect(trunkTilt(lm)).toBeNull();
+    // 왼쪽 선: 어깨 (0.6, 0.4), 엉덩이 (0.58, 0.7)
+    expect(trunkTiltDetail(lm)).toEqual({
+      tilt: expect.closeTo((Math.atan(0.02 / 0.3) * 180) / Math.PI, 6),
+      line: 'left',
+    });
   });
-  it('어깨 한 점이 없으면 null', () => {
+  it('어깨 한 점이 없으면 남은 쪽 선으로 계산', () => {
     const { leftShoulder: _omit, ...rest } = upright;
-    expect(trunkTilt(pose(rest))).toBeNull();
+    expect(trunkTiltDetail(pose(rest))).toEqual({
+      tilt: expect.closeTo((Math.atan(0.02 / 0.3) * 180) / Math.PI, 6),
+      line: 'right',
+    });
+  });
+  it('4점이 모두 보이면 중점 선을 쓴다', () => {
+    expect(trunkTiltDetail(pose(upright), { side: 'right' })?.line).toBe('both');
+  });
+  it('네 점이 모두 없으면 null', () => {
+    expect(trunkTiltDetail([])).toBeNull();
+  });
+});
+
+describe('trunkTilt 옆모습 (반대쪽 가림)', () => {
+  // 오른쪽 옆모습: 오른쪽 어깨·엉덩이는 보이고, 왼쪽은 몸에 가려 visibility가 낮다
+  const hidden = 0.1;
+  const rightVisible = {
+    rightShoulder: { x: 0.55, y: 0.4, visibility: V },
+    rightHip: { x: 0.5, y: 0.7, visibility: V },
+  };
+  const leftVisible = {
+    leftShoulder: { x: 0.5, y: 0.4, visibility: V },
+    leftHip: { x: 0.5, y: 0.7, visibility: V },
+  };
+  const rightTilt = (Math.atan(0.05 / 0.3) * 180) / Math.PI;
+
+  it('반대쪽이 가려져도 측정 쪽 선으로 계산된다', () => {
+    const lm = pose({
+      ...rightVisible,
+      leftShoulder: { x: 0.53, y: 0.4, visibility: hidden },
+      leftHip: { x: 0.5, y: 0.7, visibility: hidden },
+    });
+    expect(trunkTiltDetail(lm, { side: 'right' })).toEqual({
+      tilt: expect.closeTo(rightTilt, 6),
+      line: 'right',
+    });
+    expect(trunkTilt(lm, { side: 'right' })).toBeCloseTo(rightTilt, 6);
+  });
+  it('측정 쪽만 보이면 측정 쪽 선', () => {
+    expect(trunkTiltDetail(pose(rightVisible), { side: 'right' })?.line).toBe('right');
+  });
+  it('측정 반대쪽만 보이면 반대쪽 선으로라도 계산', () => {
+    expect(trunkTiltDetail(pose(leftVisible), { side: 'right' })).toEqual({
+      tilt: expect.closeTo(0, 6),
+      line: 'left',
+    });
+  });
+  it('side를 주지 않아도 보이는 쪽 선을 쓴다', () => {
+    expect(trunkTiltDetail(pose(rightVisible))?.line).toBe('right');
+  });
+  it('어깨는 오른쪽만, 엉덩이는 왼쪽만 보이면 null (서로 다른 쪽 점은 잇지 않는다)', () => {
+    const lm = pose({
+      rightShoulder: rightVisible.rightShoulder,
+      leftHip: leftVisible.leftHip,
+    });
+    expect(trunkTiltDetail(lm, { side: 'right' })).toBeNull();
+    expect(trunkTilt(lm, { side: 'right' })).toBeNull();
+  });
+  it('어깨는 왼쪽만, 엉덩이는 오른쪽만 보여도 null', () => {
+    const lm = pose({
+      leftShoulder: leftVisible.leftShoulder,
+      rightHip: rightVisible.rightHip,
+      rightShoulder: { x: 0.55, y: 0.4, visibility: hidden },
+      leftHip: { x: 0.5, y: 0.7, visibility: hidden },
+    });
+    expect(trunkTilt(lm, { side: 'left' })).toBeNull();
+  });
+  it('한쪽 선의 어깨와 엉덩이가 같은 위치면 null', () => {
+    const lm = pose({
+      rightShoulder: { x: 0.5, y: 0.5, visibility: V },
+      rightHip: { x: 0.5, y: 0.5, visibility: V },
+    });
+    expect(trunkTilt(lm, { side: 'right' })).toBeNull();
   });
 });

@@ -120,22 +120,69 @@ export function motionAngle(
     : shoulderAbduction(landmarks, side, opts);
 }
 
+export interface TrunkTiltOptions extends AngleOptions {
+  /** 측정하는 팔 쪽. 한쪽 선만 쓸 수 있을 때 이쪽을 먼저 쓴다 */
+  side?: Side;
+}
+
+/** 몸통 기울기를 계산할 때 쓴 점: 양쪽 중점(both) 또는 한쪽 어깨-엉덩이 선(left / right) */
+export type TrunkLine = 'both' | Side;
+
+export interface TrunkTiltDetail {
+  tilt: number;
+  line: TrunkLine;
+}
+
+/** 어깨 점에서 엉덩이 점으로의 선이 화면 수직(위쪽)에서 기운 각도. 길이가 0이면 null */
+function tiltOf(shoulder: Point, hip: Point): number | null {
+  const dx = shoulder.x - hip.x;
+  const dy = shoulder.y - hip.y;
+  if (dx === 0 && dy === 0) return null;
+  // 화면 y는 아래로 증가하므로 위쪽은 -y
+  return Math.atan2(Math.abs(dx), -dy) * RAD_TO_DEG;
+}
+
 /**
- * 몸통 기울기: 엉덩이 중점→어깨 중점 선이 화면 수직(위쪽)에서 기운 각도(0–180°).
- * 좌우 방향은 구분하지 않는다. 네 점 중 하나라도 쓸 수 없으면 null.
+ * 몸통 기울기와, 계산에 쓴 선.
+ * - 양쪽 어깨·엉덩이 4점을 모두 쓸 수 있으면: 엉덩이 중점→어깨 중점 선
+ * - 아니면 한쪽 어깨-엉덩이 선 (opts.side 쪽을 먼저, 없으면 반대쪽). 옆모습에서 반대쪽이 가려질 때
+ * - 어깨와 엉덩이가 서로 다른 쪽만 보이거나 아무 선도 없으면 null
  */
-export function trunkTilt(
+export function trunkTiltDetail(
   landmarks: ReadonlyArray<Landmark | null | undefined>,
-  opts: AngleOptions = {},
-): number | null {
+  opts: TrunkTiltOptions = {},
+): TrunkTiltDetail | null {
   const ls = usablePoint(landmarks, LANDMARK.leftShoulder, opts);
   const rs = usablePoint(landmarks, LANDMARK.rightShoulder, opts);
   const lh = usablePoint(landmarks, LANDMARK.leftHip, opts);
   const rh = usablePoint(landmarks, LANDMARK.rightHip, opts);
-  if (!ls || !rs || !lh || !rh) return null;
-  const dx = (ls.x + rs.x) / 2 - (lh.x + rh.x) / 2;
-  const dy = (ls.y + rs.y) / 2 - (lh.y + rh.y) / 2;
-  if (dx === 0 && dy === 0) return null;
-  // 화면 y는 아래로 증가하므로 위쪽은 -y
-  return Math.atan2(Math.abs(dx), -dy) * RAD_TO_DEG;
+
+  if (ls && rs && lh && rh) {
+    const tilt = tiltOf(
+      { x: (ls.x + rs.x) / 2, y: (ls.y + rs.y) / 2 },
+      { x: (lh.x + rh.x) / 2, y: (lh.y + rh.y) / 2 },
+    );
+    return tilt === null ? null : { tilt, line: 'both' };
+  }
+
+  const sides: Side[] = opts.side === 'right' ? ['right', 'left'] : ['left', 'right'];
+  for (const s of sides) {
+    const shoulder = s === 'left' ? ls : rs;
+    const hip = s === 'left' ? lh : rh;
+    if (!shoulder || !hip) continue;
+    const tilt = tiltOf(shoulder, hip);
+    if (tilt !== null) return { tilt, line: s };
+  }
+  return null;
+}
+
+/**
+ * 몸통 기울기: 어깨→엉덩이 선이 화면 수직(위쪽)에서 기운 각도(0–180°). 좌우 방향은 구분하지 않는다.
+ * 쓰는 선은 trunkTiltDetail 참고. 계산할 수 없으면 null.
+ */
+export function trunkTilt(
+  landmarks: ReadonlyArray<Landmark | null | undefined>,
+  opts: TrunkTiltOptions = {},
+): number | null {
+  return trunkTiltDetail(landmarks, opts)?.tilt ?? null;
 }

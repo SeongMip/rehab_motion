@@ -3,7 +3,14 @@
 // 유지 판정·회차·3단계 판정은 여기서 하지 않는다 (B 영역: src/analysis/temporal/).
 
 import type { Quality } from '../contract';
-import { DEFAULT_MIN_VISIBILITY, LANDMARK, type Landmark, type Side } from './angles';
+import {
+  DEFAULT_MIN_VISIBILITY,
+  LANDMARK,
+  trunkTiltDetail,
+  type AngleOptions,
+  type Landmark,
+  type Side,
+} from './angles';
 
 /** 몸통 기울기가 이 값(°)을 넘으면 bad: 다시 측정 대상 (CLAUDE.md 초기값) */
 export const MAX_TRUNK_TILT = 10;
@@ -92,20 +99,28 @@ export function assessQuality(input: QualityInput, opts: QualityOptions = {}): Q
 }
 
 /**
- * 품질 검사에 넘길 visibility 목록: 재는 팔의 어깨·팔꿈치·엉덩이와,
- * 몸통 기울기에 쓰는 양쪽 어깨·엉덩이. 점이 없으면 NaN을 넣어 bad가 되게 한다.
+ * 품질 검사에 넘길 visibility 목록. 각도·몸통 기울기 계산에 실제로 쓰는 점만 넣는다.
+ * - 재는 팔(side)의 어깨·팔꿈치·엉덩이: 어깨 각도에 항상 필요
+ * - 반대쪽 어깨·엉덩이: trunkTiltDetail이 그 점을 썼을 때만 (4점 중점 선이거나 반대쪽 선)
+ * 옆모습에서 반대쪽이 가려져 몸통 기울기를 측정 쪽 선으로 계산했다면 반대쪽 점은 넣지 않는다.
+ * 재는 팔의 점이 없으면 NaN을 넣어 bad가 되게 한다.
  */
 export function requiredVisibilities(
   landmarks: ReadonlyArray<Landmark | null | undefined>,
   side: Side,
+  opts: AngleOptions = {},
 ): Array<number | undefined> {
-  const idx = [
-    LANDMARK.leftShoulder,
-    LANDMARK.rightShoulder,
-    LANDMARK.leftHip,
-    LANDMARK.rightHip,
-    side === 'left' ? LANDMARK.leftElbow : LANDMARK.rightElbow,
-  ];
+  const same =
+    side === 'left'
+      ? [LANDMARK.leftShoulder, LANDMARK.leftElbow, LANDMARK.leftHip]
+      : [LANDMARK.rightShoulder, LANDMARK.rightElbow, LANDMARK.rightHip];
+  const opposite =
+    side === 'left'
+      ? [LANDMARK.rightShoulder, LANDMARK.rightHip]
+      : [LANDMARK.leftShoulder, LANDMARK.leftHip];
+  const line = trunkTiltDetail(landmarks, { ...opts, side })?.line;
+  const usesOpposite = line === 'both' || (line !== undefined && line !== side);
+  const idx = usesOpposite ? [...same, ...opposite] : same;
   return idx.map((i) => {
     const p = landmarks[i];
     return p ? p.visibility : NaN;
