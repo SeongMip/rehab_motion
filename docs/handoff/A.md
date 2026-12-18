@@ -4,10 +4,11 @@
 > 오래된 항목은 지우지 말고 "완료"로 옮긴다. 최신 항목이 맨 위.
 
 ## 지금 상태
-- 진행 중: 브랜치 feat/분석-시험-환경. 시험 환경 설치(typescript 7.1.2, vitest 5.1.2)와 각도 계산 함수(src/analysis/spatial/angles.ts) 완료, 시험 30개 통과. 기능 브랜치 push 완료, PR 생성 대기(CI Node 20 문제는 사람 결정 필요)
+- 진행 중: 브랜치 feat/분석-시험-환경. 시험 환경 설치(typescript 7.1.2, vitest 5.1.2)와 각도 계산 함수(src/analysis/spatial/angles.ts) 완료, PR #3 검토 반영으로 trunkTilt가 한쪽 어깨-엉덩이 선만으로도 계산되게 고침, 시험 39개 통과. CI Node는 사람이 chore/ci-node-22로 고치는 중
 - 다음 할 일: CI Node 버전 문제 해결(사람 결정, 제안서 7-1장), 실제 촬영으로 fixtures 만들기, 품질 검사(신뢰 점수·몸통 기울기 → Quality) 함수
 
 ## B에게 알림 (B가 알아야 할 변경)
+- 2026-12-18 · `trunkTilt`가 바뀜(PR #3): 4점이 다 보이면 중점 선, 아니면 한쪽 어깨-엉덩이 선(`side` 옵션 쪽 먼저)으로 계산한다. 옆모습에서 반대쪽이 가려져도 값이 나온다. 어깨·엉덩이가 서로 다른 쪽만 보이면 null. 어느 선을 썼는지는 `trunkTiltDetail`로 알 수 있다
 - 2026-12-18 · 커밋·push·PR 규칙 변경(속도 우선): 시험 통과 단위마다 커밋하고 기능 브랜치(feat/...)까지는 Claude가 바로 push, 기능 완료 시 PR. main 병합만 사람이 한다. CLAUDE.md "커밋·push·PR 규칙", .claude/settings.json, docs/prompts/B.md 참고. B의 PC에서도 git pull 후 Claude를 다시 시작해야 적용된다
 - 2026-12-18 · herdr(hc) 자동화: 감독 rehab-<a|b>-sup, 작업자 rehab-<a|b>-worker, 지시함 확인기 rehab-<a|b>-inbox. B는 `.\tools\herdr\start-team.ps1 -Role B -GitHubUser <B 아이디>`로 시작 (tools/herdr/README.md)
 <!-- 예: 2026-12-22 · PoseFrame.angle이 null인 프레임이 회차 중간에 나올 수 있음. fixtures/flexion-03.json 참고 -->
@@ -27,5 +28,6 @@
 - 2026-12-18 · 어깨 각도는 어깨를 꼭짓점으로 한 엉덩이-팔꿈치 사이 각도(0–180°)로 계산하고, 굽힘·벌림이 같은 식을 쓴다(기획서 13장 "계산식이 같고 촬영 방향만 다르다"). 몸통이 기울어도 엉덩이-어깨 선을 기준으로 잰다
 - 2026-12-18 · 정규화 좌표는 가로·세로 단위가 달라 `aspectRatio`(width/height) 옵션으로 x를 보정한다. 측정 화면에서는 반드시 실제 영상 비율을 넘겨야 한다
 - 2026-12-18 · visibility 기준 초기값 0.5. 실측 전 임시값이며 fixtures로 조정한다
+- 2026-12-18 · 몸통 기울기는 4점이 다 보이면 중점 선, 아니면 한쪽 선(측정 쪽 우선). 옆모습 굽힘 촬영에서는 반대쪽 어깨·엉덩이가 몸에 가려지므로 4점을 요구하면 대부분 null이 되기 때문이다. 왼쪽 어깨와 오른쪽 엉덩이처럼 서로 다른 쪽 점은 잇지 않는다(정면에서는 대각선이 되어 몸통 선이 아님)
 
 ## 완료
