@@ -4,7 +4,7 @@
   구조 (hc 터미널, herdr 앱의 Agents 목록에 보임):
     rehab-<a|b>-sup     감독 Claude. 코드를 고치지 않고, 작업자를 띄워 지시·확인·보고한다
     rehab-<a|b>-worker  작업자 Claude. 감독이 'hc run'으로 띄우며, 감독의 자식이라 상태가 감독에게 자동 전달된다
-    rehab-<a|b>-inbox   Duet 지시함 확인기. GitHub 이슈의 새 "[Duet 지시]" 댓글을 감독에게 넘긴다
+    rehab-<a|b>-inbox   GitHub 확인기. Duet 지시, 내 PR 검사 실패·변경 요청, 상대 PR, main 갱신을 감독에게 넘긴다
 
   사용 (herdr 앱에서 rehab_motion Space의 터미널, 저장소 루트):
     .\tools\herdr\start-team.ps1 -Role A
@@ -16,7 +16,7 @@ param(
   [ValidateSet('A', 'B')][string]$Role = 'A',
   [string]$Repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path,
   [string]$GitHubUser = '',
-  [int]$PollMinutes = 15,
+  [int]$PollMinutes = 10,
   [switch]$NoInbox
 )
 $ErrorActionPreference = 'Stop'
