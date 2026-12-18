@@ -7,7 +7,7 @@ herdr 앱의 명령은 `hc`(herdr-core)다. 감독이 작업자를 자기 자식
 herdr Space: rehab_motion  (저장소 루트: C:\Users\user\source\rehab_motion)
 ├─ rehab-a-sup     감독 Claude   docs/prompts/supervisor.md  지시·확인·보고, 파일 수정 불가
 │   └─ rehab-a-worker  작업자 Claude  docs/prompts/A.md       코드 작성 (감독이 띄움)
-└─ rehab-a-inbox   Duet 지시함 확인기 (15분마다 GitHub 이슈 확인 → 감독에게 전달)
+└─ rehab-a-inbox   GitHub 확인기 (10분마다: Duet 지시, 내 PR 검사 실패·변경 요청, 상대 PR, main 갱신 → 감독에게 하나씩 전달)
 ```
 - 터미널은 모두 `--keep`이라 앱이 재시작되거나 연결이 끊겨도 되살아난다
 - 로컬 상태는 `.herdr-state/`(지시함 처리 기록), `.agent-local/`(감독·작업자 메모)에 두고 커밋하지 않는다
