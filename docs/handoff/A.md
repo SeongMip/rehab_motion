@@ -4,7 +4,7 @@
 > 오래된 항목은 지우지 말고 "완료"로 옮긴다. 최신 항목이 맨 위.
 
 ## 지금 상태
-- 진행 중: 브랜치 feat/분석-시험-환경. 시험 환경 설치(typescript 7.1.2, vitest 5.1.2)와 각도 계산 함수(src/analysis/spatial/angles.ts) 완료, 시험 30개 통과. push·PR 전
+- 진행 중: 브랜치 feat/분석-시험-환경. 시험 환경 설치(typescript 7.1.2, vitest 5.1.2)와 각도 계산 함수(src/analysis/spatial/angles.ts) 완료, 시험 30개 통과. 기능 브랜치 push 완료, PR 생성 대기(CI Node 20 문제는 사람 결정 필요)
 - 다음 할 일: CI Node 버전 문제 해결(사람 결정, 제안서 7-1장), 실제 촬영으로 fixtures 만들기, 품질 검사(신뢰 점수·몸통 기울기 → Quality) 함수
 
 ## B에게 알림 (B가 알아야 할 변경)
