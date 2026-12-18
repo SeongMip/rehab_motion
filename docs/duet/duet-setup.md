@@ -13,7 +13,7 @@ GitHub 알림 메일 ──▶ Claude Duet (총괄 감독: 하루 계획, 우선
                          ▼
                Duet이 다음 점검 때 읽고 브리핑에 반영
 ```
-- Duet은 몇 시간 간격으로 점검하므로 실시간이 아니다. 급한 승인은 herdr 알림으로 받는다
+- Duet은 몇 시간 간격으로 점검하므로 실시간이 아니다. 급한 승인은 herdr 앱의 Agents 목록(Needs you)에서 확인한다
 - 승인이 필요한 일(push, PR, 병합, 잠긴 파일)은 어느 감독도 대신하지 않는다
 
 ## 준비
@@ -59,7 +59,7 @@ GitHub 알림 메일 ──▶ Claude Duet (총괄 감독: 하루 계획, 우선
 ---
 
 ## 하루 사용 흐름
-1. 아침에 컴퓨터에서 `.\tools\herdr\start-team.ps1 -Role A -Watch` 실행 (켜 둔 동안만 지시함이 처리됨)
+1. 아침에 컴퓨터에서 herdr의 rehab_motion Space에서 `.\tools\herdr\start-team.ps1 -Role A` 실행 (감독·작업자·지시함 확인기가 hc 터미널로 떠 있는 동안 지시함이 처리됨)
 2. Duet 브리핑 확인. 필요하면 Duet에게 "오늘은 2번 후보만 넘겨"처럼 조정
 3. Duet이 지시함에 넘긴 일을 herdr 감독이 받아 작업자에게 시킴
 4. "승인 필요"나 "보류" 알림이 오면 herdr에서 직접 처리

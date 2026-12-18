@@ -7,4 +7,7 @@ node_modules/
 *.mp4
 *.webm
 *.mov
+
+# herdr(hc) 감독·작업자 세션의 로컬 상태 (각자 PC에만 둔다)
 .herdr-state/
+.agent-local/
